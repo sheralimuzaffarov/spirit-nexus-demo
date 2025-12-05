@@ -1,0 +1,304 @@
+// Design tokens are available via CSS custom properties in globals.css
+
+// Card appearance animation
+@keyframes cardAppear {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Pulse animation for threat level changes
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+// Status pulse animation
+@keyframes statusPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+// Critical glow animation
+@keyframes criticalGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(114, 28, 36, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 20px 4px rgba(114, 28, 36, 0.6);
+  }
+}
+
+// Threat change highlight
+@keyframes threatChange {
+  0% {
+    background-color: transparent;
+  }
+  50% {
+    background-color: rgba(102, 126, 234, 0.1);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+// Hover elevation
+@keyframes hoverElevate {
+  from {
+    transform: translateY(0);
+    box-shadow: var(--shadow-md);
+  }
+  to {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+.card {
+  background: #ffffff;
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+  box-shadow: var(--shadow-md);
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  position: relative;
+  animation: cardAppear 0.4s ease-out backwards;
+  border: 2px solid transparent;
+
+  // Stagger animation delay based on index
+  @for $i from 0 through 20 {
+    &[data-index="#{$i}"] {
+      animation-delay: #{$i * 50}ms;
+    }
+  }
+
+  &:hover {
+    animation: hoverElevate 0.3s ease-out forwards;
+  }
+
+  &.updating {
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  &.threatChanging {
+    animation: threatChange 0.6s ease-out;
+  }
+
+  &.gradientBorder {
+    border-image: linear-gradient(135deg, var(--threat-high-border), var(--threat-critical-border)) 1;
+  }
+
+  &.criticalGlow {
+    animation: criticalGlow 2s ease-in-out infinite;
+  }
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: var(--spacing-md);
+}
+
+.name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.threatLevel {
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: transform var(--transition-fast);
+  position: relative;
+
+  &.pulse {
+    animation: pulse 0.6s ease-out;
+  }
+}
+
+.threat-low {
+  background-color: var(--threat-low-bg);
+  color: var(--threat-low-text);
+  border: 1px solid var(--threat-low-border);
+}
+
+.threat-medium {
+  background-color: var(--threat-medium-bg);
+  color: var(--threat-medium-text);
+  border: 1px solid var(--threat-medium-border);
+}
+
+.threat-high {
+  background-color: var(--threat-high-bg);
+  color: var(--threat-high-text);
+  border: 1px solid var(--threat-high-border);
+  box-shadow: 0 0 8px var(--threat-high-glow);
+}
+
+.threat-critical {
+  background-color: var(--threat-critical-bg);
+  color: var(--threat-critical-text);
+  border: 1px solid var(--threat-critical-border);
+  box-shadow: 0 0 12px var(--threat-critical-glow);
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(135deg, var(--threat-critical-glow), transparent);
+    opacity: 0.5;
+    z-index: -1;
+    animation: criticalGlow 2s ease-in-out infinite;
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.location,
+.status {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: center;
+}
+
+.label {
+  font-weight: 500;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.value {
+  color: var(--text-primary);
+  font-size: 0.875rem;
+}
+
+.statusBadge {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  position: relative;
+}
+
+.statusActive {
+  background-color: var(--status-active-bg);
+  color: var(--status-active-text);
+
+  &.statusPulse {
+    animation: statusPulse 2s ease-in-out infinite;
+  }
+}
+
+.statusCaptured {
+  background-color: var(--status-captured-bg);
+  color: var(--status-captured-text);
+}
+
+.statusIndicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--status-active-text);
+  display: inline-block;
+  animation: statusPulse 2s ease-in-out infinite;
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: var(--spacing-md);
+  border-top: 1px solid #e5e5e5;
+}
+
+.captureButton {
+  width: 100%;
+  padding: var(--spacing-md) var(--spacing-lg);
+  background-color: #007bff;
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-normal),
+    transform var(--transition-fast), box-shadow var(--transition-normal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+
+  &:hover:not(:disabled) {
+    background-color: #0056b3;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  &:active:not(:disabled) {
+    background-color: #004085;
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #667eea;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    background-color: #6c757d;
+  }
+}
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
